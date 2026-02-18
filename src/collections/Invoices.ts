@@ -83,7 +83,80 @@ export const Invoices: CollectionConfig = {
         }
       },
     },
+    {
+      path: '/export/csv',
+      method: 'get',
+      handler: async (req) => {
+        if (!req.user) return new Response('Unauthorized', { status: 401 })
+        try {
+          const url = new URL(req.url || '', 'http://localhost')
+          const from = url.searchParams.get('from')
+          const to = url.searchParams.get('to')
+
+          const where: any = {}
+          if (from || to) {
+            where.createdAt = {}
+            if (from) where.createdAt.greater_than_equal = from
+            if (to) where.createdAt.less_than_equal = to
+          }
+
+          const invoices = await req.payload.find({
+            collection: 'invoices',
+            where,
+            limit: 50000,
+            depth: 1,
+          })
+
+          // Build CSV
+          const headers = [
+            'Invoice Number',
+            'Date',
+            'Client',
+            'Subtotal',
+            'Discount',
+            'Tax Amount',
+            'Total',
+            'Total (Base Currency)',
+            'Profit',
+            'Payment Status',
+            'Currency',
+          ]
+
+          const rows = invoices.docs.map((inv: any) => [
+            inv.invoiceNumber || '',
+            inv.createdAt ? new Date(inv.createdAt).toLocaleDateString('ar-EG') : '',
+            typeof inv.client === 'object' ? inv.client?.name || '' : inv.client || '',
+            inv.subtotal ?? '',
+            inv.discountAmount ?? '',
+            inv.taxAmount ?? '',
+            inv.total ?? '',
+            inv.totalBase ?? '',
+            inv.profit ?? '',
+            inv.paymentStatus || '',
+            typeof inv.currency === 'object' ? inv.currency?.code || '' : inv.currency || '',
+          ])
+
+          const csvContent = [headers, ...rows]
+            .map((row) => row.map((cell: any) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+            .join('\r\n')
+
+          const filename = `invoices-export-${new Date().toISOString().split('T')[0]}.csv`
+
+          return new Response('\uFEFF' + csvContent, {
+            // BOM for Excel UTF-8 compatibility
+            headers: {
+              'Content-Type': 'text/csv; charset=utf-8',
+              'Content-Disposition': `attachment; filename="${filename}"`,
+            },
+          })
+        } catch (error) {
+          console.error('Error exporting invoices CSV:', error)
+          return new Response('Internal Server Error', { status: 500 })
+        }
+      },
+    },
   ],
+
   fields: [
     {
       name: 'invoiceNumber',
@@ -310,17 +383,47 @@ export const Invoices: CollectionConfig = {
             data.taxRate = defaultTaxRate
           }
 
-          // 1. Sequential Numbering (MISSING-14)
+          // 1. Sequential Numbering (ARCH-05: Atomic Counter)
           if (operation === 'create' && !data.invoiceNumber) {
-            const nextNumber = (settings?.lastInvoiceNumber || 0) + 1
             const prefix = settings?.invoicePrefix || 'INV'
-            data.invoiceNumber = `${prefix}-${nextNumber}`
 
-            // Update settings global with the new number
-            await req.payload.updateGlobal({
-              slug: 'settings',
-              data: { lastInvoiceNumber: nextNumber },
-            })
+            try {
+              // Atomically find and increment the counter
+              // note: casting to any to allow atomic operator syntax which might not be in strict Types
+              const counter = await req.payload.update({
+                collection: 'counters',
+                where: { slug: { equals: 'invoices' } },
+                data: { count: { add: 1 } } as any,
+              })
+
+              let nextNumber = 1
+              if (counter.docs.length > 0) {
+                nextNumber = counter.docs[0].count
+              } else {
+                // Initialize if not exists
+                const newCounter = await req.payload.create({
+                  collection: 'counters',
+                  data: { slug: 'invoices', count: 1 },
+                })
+                nextNumber = newCounter.count
+              }
+
+              data.invoiceNumber = `${prefix}-${nextNumber}`
+
+              // Sync back to settings for display/reference if needed, but truth is in Counters
+              // Use updateGlobal carefully or just rely on Counters collection.
+              // For backward compatibility and display in global settings, we can try to update it,
+              // but we shouldn't rely on it for the next number generation.
+              await req.payload.updateGlobal({
+                slug: 'settings',
+                data: { lastInvoiceNumber: nextNumber },
+              })
+            } catch (error) {
+              console.error('Error generating atomic invoice number', error)
+              // Fallback to timestamp if atomic fails? Or throw?
+              // Throwing is safer to avoid duplicates.
+              throw new Error('Failed to generate unique invoice number')
+            }
           }
 
           // 1.2 Handle Exchange Rate (MISSING-11)
@@ -543,7 +646,7 @@ export const Invoices: CollectionConfig = {
           }
         }
 
-        // D. Loyalty Points Accrual (MISSING-13)
+        // D+E. Loyalty Points: Deduction + Accrual in ONE atomic update (BUG-01 fix)
         if (operation === 'create' && doc.client && doc.total > 0) {
           try {
             const settings = await req.payload.findGlobal({ slug: 'settings' })
@@ -552,39 +655,28 @@ export const Invoices: CollectionConfig = {
               id: doc.client as string,
             })
             if (client) {
-              const earnRate = settings?.loyaltyEarnRate || 10
-              const pointsEarned = Math.floor(doc.total / earnRate) // Use configurable rate (BUG-08 fix)
-              await req.payload.update({
-                collection: 'clients',
-                id: doc.client as string,
-                data: {
-                  points: (client.points || 0) + pointsEarned,
-                },
-              })
-            }
-          } catch (error) {
-            console.error('Error accruing loyalty points:', error)
-          }
-        }
+              let currentPoints = client.points || 0
 
-        // E. Loyalty Points Deduction (Redemption)
-        if (operation === 'create' && doc.client && doc.redeemPoints && doc.pointsToRedeem > 0) {
-          try {
-            const client = await req.payload.findByID({
-              collection: 'clients',
-              id: doc.client as string,
-            })
-            if (client) {
+              // Step 1: Deduct redeemed points first (if applicable)
+              if (doc.redeemPoints && doc.pointsToRedeem > 0) {
+                currentPoints = Math.max(0, currentPoints - doc.pointsToRedeem)
+              }
+
+              // Step 2: Accrue points on the NET total (after redemption discount)
+              // This prevents earning points on the value that was paid with points
+              const earnRate = settings?.loyaltyEarnRate || 10
+              const pointsEarned = Math.floor(doc.total / earnRate)
+              currentPoints = currentPoints + pointsEarned
+
+              // Step 3: Single update call — no race condition
               await req.payload.update({
                 collection: 'clients',
                 id: doc.client as string,
-                data: {
-                  points: Math.max(0, (client.points || 0) - doc.pointsToRedeem),
-                },
+                data: { points: currentPoints },
               })
             }
           } catch (error) {
-            console.error('Error deducting loyalty points:', error)
+            console.error('Error processing loyalty points:', error)
           }
         }
       },

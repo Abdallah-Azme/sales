@@ -18,6 +18,49 @@ export const Products: CollectionConfig = {
     update: checkPermission('products', 'update'),
     delete: checkPermission('products', 'delete'),
   },
+  endpoints: [
+    {
+      path: '/barcode/:code',
+      method: 'get',
+      handler: async (req) => {
+        if (!req.user) return new Response('Unauthorized', { status: 401 })
+        const { code } = req.routeParams || {}
+        if (!code) return new Response('Barcode is required', { status: 400 })
+
+        try {
+          // Search by primary SKU first
+          const bySkuResult = await req.payload.find({
+            collection: 'products',
+            where: { sku: { equals: code as string } },
+            depth: 2,
+            limit: 1,
+          })
+
+          if (bySkuResult.docs.length > 0) {
+            return Response.json(bySkuResult.docs[0])
+          }
+
+          // Then search by secondary barcodes
+          const byBarcodeResult = await req.payload.find({
+            collection: 'products',
+            where: { 'multipleBarcodes.barcode': { equals: code as string } },
+            depth: 2,
+            limit: 1,
+          })
+
+          if (byBarcodeResult.docs.length > 0) {
+            return Response.json(byBarcodeResult.docs[0])
+          }
+
+          return new Response('Product not found', { status: 404 })
+        } catch (error) {
+          console.error('Barcode lookup error:', error)
+          return new Response('Internal Server Error', { status: 500 })
+        }
+      },
+    },
+  ],
+
   fields: [
     {
       name: 'name',

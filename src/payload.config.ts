@@ -36,6 +36,7 @@ import { StockAdjustments } from './collections/StockAdjustments'
 import { PayrollRuns } from './collections/PayrollRuns'
 import { PurchaseReturns } from './collections/PurchaseReturns'
 import { TreasuryTransfers } from './collections/TreasuryTransfers'
+import { Counters } from './collections/Counters'
 import { Settings } from './globals/Settings'
 
 const filename = fileURLToPath(import.meta.url)
@@ -84,6 +85,7 @@ export default buildConfig({
     PayrollRuns,
     TreasuryTransfers,
     PurchaseReturns,
+    Counters,
   ],
   globals: [Settings],
   editor: lexicalEditor(),

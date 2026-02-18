@@ -181,7 +181,10 @@ export const PurchaseOrders: CollectionConfig = {
                     id: item.product,
                     data: {
                       inventory: newInventory,
-                      'pricing.purchasePrice': item.cost, // Update last purchase price
+                      pricing: {
+                        ...(product.pricing || {}),
+                        purchasePrice: item.cost,
+                      },
                     },
                   })
 

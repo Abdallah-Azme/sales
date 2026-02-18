@@ -96,6 +96,7 @@ export interface Config {
     'payroll-runs': PayrollRun;
     'treasury-transfers': TreasuryTransfer;
     'purchase-returns': PurchaseReturn;
+    counters: Counter;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -132,6 +133,7 @@ export interface Config {
     'payroll-runs': PayrollRunsSelect<false> | PayrollRunsSelect<true>;
     'treasury-transfers': TreasuryTransfersSelect<false> | TreasuryTransfersSelect<true>;
     'purchase-returns': PurchaseReturnsSelect<false> | PurchaseReturnsSelect<true>;
+    counters: CountersSelect<false> | CountersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -814,6 +816,17 @@ export interface PurchaseReturn {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "counters".
+ */
+export interface Counter {
+  id: string;
+  slug: string;
+  count: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -951,6 +964,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'purchase-returns';
         value: string | PurchaseReturn;
+      } | null)
+    | ({
+        relationTo: 'counters';
+        value: string | Counter;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1530,6 +1547,16 @@ export interface PurchaseReturnsSelect<T extends boolean = true> {
   totalRefund?: T;
   deductStock?: T;
   status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "counters_select".
+ */
+export interface CountersSelect<T extends boolean = true> {
+  slug?: T;
+  count?: T;
   updatedAt?: T;
   createdAt?: T;
 }

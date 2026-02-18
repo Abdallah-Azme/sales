@@ -17,6 +17,60 @@ export const Expenses: CollectionConfig = {
     update: checkPermission('expenses', 'update'),
     delete: checkPermission('expenses', 'delete'),
   },
+  endpoints: [
+    {
+      path: '/export/csv',
+      method: 'get',
+      handler: async (req) => {
+        if (!req.user) return new Response('Unauthorized', { status: 401 })
+        try {
+          const url = new URL(req.url || '', 'http://localhost')
+          const from = url.searchParams.get('from')
+          const to = url.searchParams.get('to')
+
+          const where: any = {}
+          if (from || to) {
+            where.date = {}
+            if (from) where.date.greater_than_equal = from
+            if (to) where.date.less_than_equal = to
+          }
+
+          const expenses = await req.payload.find({
+            collection: 'expenses',
+            where,
+            limit: 50000,
+            depth: 1,
+          })
+
+          const headers = ['Title', 'Amount', 'Category', 'Date', 'Notes']
+          const rows = expenses.docs.map((exp: any) => [
+            exp.title || '',
+            exp.amount ?? '',
+            typeof exp.category === 'object' ? exp.category?.name || '' : exp.category || '',
+            exp.date ? new Date(exp.date).toLocaleDateString('ar-EG') : '',
+            exp.notes || '',
+          ])
+
+          const csvContent = [headers, ...rows]
+            .map((row) => row.map((cell: any) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+            .join('\r\n')
+
+          const filename = `expenses-export-${new Date().toISOString().split('T')[0]}.csv`
+
+          return new Response('\uFEFF' + csvContent, {
+            headers: {
+              'Content-Type': 'text/csv; charset=utf-8',
+              'Content-Disposition': `attachment; filename="${filename}"`,
+            },
+          })
+        } catch (error) {
+          console.error('Error exporting expenses CSV:', error)
+          return new Response('Internal Server Error', { status: 500 })
+        }
+      },
+    },
+  ],
+
   fields: [
     {
       name: 'title',
