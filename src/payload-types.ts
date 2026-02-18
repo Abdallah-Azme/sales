@@ -69,6 +69,33 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    categories: Category;
+    units: Unit;
+    repositories: Repository;
+    products: Product;
+    clients: Client;
+    invoices: Invoice;
+    suppliers: Supplier;
+    'inventory-activities': InventoryActivity;
+    leads: Lead;
+    activities: Activity;
+    tasks: Task;
+    discounts: Discount;
+    currencies: Currency;
+    brands: Brand;
+    employees: Employee;
+    expenses: Expense;
+    quotes: Quote;
+    'purchase-orders': PurchaseOrder;
+    roles: Role;
+    treasuries: Treasury;
+    'treasury-transactions': TreasuryTransaction;
+    installments: Installment;
+    'sales-returns': SalesReturn;
+    'stock-adjustments': StockAdjustment;
+    'payroll-runs': PayrollRun;
+    'treasury-transfers': TreasuryTransfer;
+    'purchase-returns': PurchaseReturn;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +105,33 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    units: UnitsSelect<false> | UnitsSelect<true>;
+    repositories: RepositoriesSelect<false> | RepositoriesSelect<true>;
+    products: ProductsSelect<false> | ProductsSelect<true>;
+    clients: ClientsSelect<false> | ClientsSelect<true>;
+    invoices: InvoicesSelect<false> | InvoicesSelect<true>;
+    suppliers: SuppliersSelect<false> | SuppliersSelect<true>;
+    'inventory-activities': InventoryActivitiesSelect<false> | InventoryActivitiesSelect<true>;
+    leads: LeadsSelect<false> | LeadsSelect<true>;
+    activities: ActivitiesSelect<false> | ActivitiesSelect<true>;
+    tasks: TasksSelect<false> | TasksSelect<true>;
+    discounts: DiscountsSelect<false> | DiscountsSelect<true>;
+    currencies: CurrenciesSelect<false> | CurrenciesSelect<true>;
+    brands: BrandsSelect<false> | BrandsSelect<true>;
+    employees: EmployeesSelect<false> | EmployeesSelect<true>;
+    expenses: ExpensesSelect<false> | ExpensesSelect<true>;
+    quotes: QuotesSelect<false> | QuotesSelect<true>;
+    'purchase-orders': PurchaseOrdersSelect<false> | PurchaseOrdersSelect<true>;
+    roles: RolesSelect<false> | RolesSelect<true>;
+    treasuries: TreasuriesSelect<false> | TreasuriesSelect<true>;
+    'treasury-transactions': TreasuryTransactionsSelect<false> | TreasuryTransactionsSelect<true>;
+    installments: InstallmentsSelect<false> | InstallmentsSelect<true>;
+    'sales-returns': SalesReturnsSelect<false> | SalesReturnsSelect<true>;
+    'stock-adjustments': StockAdjustmentsSelect<false> | StockAdjustmentsSelect<true>;
+    'payroll-runs': PayrollRunsSelect<false> | PayrollRunsSelect<true>;
+    'treasury-transfers': TreasuryTransfersSelect<false> | TreasuryTransfersSelect<true>;
+    'purchase-returns': PurchaseReturnsSelect<false> | PurchaseReturnsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -86,10 +140,14 @@ export interface Config {
   db: {
     defaultIDType: string;
   };
-  fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
-  locale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ar') | ('en' | 'ar')[];
+  globals: {
+    settings: Setting;
+  };
+  globalsSelect: {
+    settings: SettingsSelect<false> | SettingsSelect<true>;
+  };
+  locale: 'en' | 'ar';
   user: User;
   jobs: {
     tasks: unknown;
@@ -120,6 +178,8 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: string;
+  name?: string | null;
+  role?: (string | null) | Role;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -141,6 +201,53 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "roles".
+ */
+export interface Role {
+  id: string;
+  name: string;
+  permissions?:
+    | {
+        resource:
+          | 'users'
+          | 'roles'
+          | 'products'
+          | 'invoices'
+          | 'clients'
+          | 'suppliers'
+          | 'purchase-orders'
+          | 'quotes'
+          | 'sales-returns'
+          | 'purchase-returns'
+          | 'treasuries'
+          | 'treasury-transactions'
+          | 'treasury-transfers'
+          | 'expenses'
+          | 'payroll-runs'
+          | 'employees'
+          | 'installments'
+          | 'stock-adjustments'
+          | 'inventory-activities'
+          | 'discounts'
+          | 'repositories'
+          | 'categories'
+          | 'brands'
+          | 'units'
+          | 'currencies'
+          | 'media'
+          | 'leads'
+          | 'activities'
+          | 'tasks'
+          | 'settings';
+        actions: ('create' | 'read' | 'update' | 'delete')[];
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
@@ -157,6 +264,553 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: string;
+  name: string;
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "units".
+ */
+export interface Unit {
+  id: string;
+  name: string;
+  abbreviation: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "repositories".
+ */
+export interface Repository {
+  id: string;
+  name: string;
+  location?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
+export interface Product {
+  id: string;
+  name: string;
+  image?: (string | null) | Media;
+  sku: string;
+  multipleBarcodes?:
+    | {
+        barcode: string;
+        id?: string | null;
+      }[]
+    | null;
+  category: string | Category;
+  unit: string | Unit;
+  brand?: (string | null) | Brand;
+  supplier?: (string | null) | Supplier;
+  minStockLevel?: number | null;
+  pricing: {
+    /**
+     * The currency this product is priced in.
+     */
+    currency: string | Currency;
+    purchasePrice: number;
+    retailPrice: number;
+    wholesalePrice?: number | null;
+    fullSalePrice?: number | null;
+    halfWholesalePrice?: number | null;
+  };
+  unitConversions?:
+    | {
+        unit: string | Unit;
+        conversionFactor: number;
+        price?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  inventory?:
+    | {
+        repository: string | Repository;
+        quantity: number;
+        /**
+         * Items broken or lost.
+         */
+        wastage?: number | null;
+        expiryDate?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  totalStock?: number | null;
+  description?: string | null;
+  isArchived?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brands".
+ */
+export interface Brand {
+  id: string;
+  name: string;
+  logo?: (string | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suppliers".
+ */
+export interface Supplier {
+  id: string;
+  name: string;
+  contactPerson?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  taxNumber?: string | null;
+  /**
+   * Positive: You owe them (Credit). Negative: They owe you (Debit).
+   */
+  balance?: number | null;
+  isArchived?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "currencies".
+ */
+export interface Currency {
+  id: string;
+  name: string;
+  code: string;
+  symbol: string;
+  /**
+   * Set to 1 for your base currency.
+   */
+  exchangeRate: number;
+  isBase?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clients".
+ */
+export interface Client {
+  id: string;
+  name: string;
+  taxNumber?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  creditLimit?: number | null;
+  points?: number | null;
+  /**
+   * Positive: They owe you. Negative: You owe them.
+   */
+  currentBalance?: number | null;
+  address?: string | null;
+  isArchived?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "invoices".
+ */
+export interface Invoice {
+  id: string;
+  invoiceNumber: string;
+  currency: string | Currency;
+  /**
+   * Rate to convert this currency to base currency.
+   */
+  exchangeRate?: number | null;
+  client: string | Client;
+  safe?: (string | null) | Treasury;
+  discount?: (string | null) | Discount;
+  discountAmount?: number | null;
+  redeemPoints?: boolean | null;
+  pointsToRedeem?: number | null;
+  items: {
+    product: string | Product;
+    repository: string | Repository;
+    quantity: number;
+    priceAtTime: number;
+    costAtTime: number;
+    id?: string | null;
+  }[];
+  subtotal?: number | null;
+  taxRate?: number | null;
+  taxAmount?: number | null;
+  total: number;
+  profit?: number | null;
+  /**
+   * Final total converted to the system base currency.
+   */
+  totalBase?: number | null;
+  paymentStatus?: ('unpaid' | 'partial' | 'paid') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "treasuries".
+ */
+export interface Treasury {
+  id: string;
+  name: string;
+  type: 'cash' | 'bank' | 'pos';
+  /**
+   * Updated automatically via transactions.
+   */
+  balance?: number | null;
+  currency: string | Currency;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discounts".
+ */
+export interface Discount {
+  id: string;
+  name: string;
+  code?: string | null;
+  type?: ('percentage' | 'fixed') | null;
+  value: number;
+  validUntil?: string | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inventory-activities".
+ */
+export interface InventoryActivity {
+  id: string;
+  type: 'in' | 'out' | 'transfer' | 'waste' | 'expiry';
+  product: string | Product;
+  quantity: number;
+  fromRepository?: (string | null) | Repository;
+  toRepository?: (string | null) | Repository;
+  note?: string | null;
+  performedBy?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leads".
+ */
+export interface Lead {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string | null;
+  status?: ('new' | 'contacted' | 'qualified' | 'converted' | 'lost') | null;
+  source?: ('whatsapp' | 'facebook' | 'instagram' | 'referral' | 'other') | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activities".
+ */
+export interface Activity {
+  id: string;
+  subject: string;
+  type: 'note' | 'call' | 'meeting' | 'whatsapp' | 'email';
+  date?: string | null;
+  client?: (string | null) | Client;
+  lead?: (string | null) | Lead;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tasks".
+ */
+export interface Task {
+  id: string;
+  task: string;
+  dueDate: string;
+  status?: ('pending' | 'progress' | 'completed' | 'cancelled') | null;
+  client?: (string | null) | Client;
+  lead?: (string | null) | Lead;
+  description?: string | null;
+  assignedTo?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "employees".
+ */
+export interface Employee {
+  id: string;
+  name: string;
+  nationalId: string;
+  jobTitle?: string | null;
+  baseSalary: number;
+  phone?: string | null;
+  email?: string | null;
+  hireDate?: string | null;
+  bonuses?:
+    | {
+        amount: number;
+        reason?: string | null;
+        date?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  deductions?:
+    | {
+        amount: number;
+        reason?: string | null;
+        date?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Link this employee to their system user account if applicable.
+   */
+  userAccount?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "expenses".
+ */
+export interface Expense {
+  id: string;
+  title: string;
+  amount: number;
+  date: string;
+  category:
+    | 'general'
+    | 'foundational'
+    | 'revenue_based'
+    | 'rent'
+    | 'salaries'
+    | 'utilities'
+    | 'marketing'
+    | 'purchases'
+    | 'other';
+  safe: string | Treasury;
+  receipt?: (string | null) | Media;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quotes".
+ */
+export interface Quote {
+  id: string;
+  quoteNumber: string;
+  currency: string | Currency;
+  client: string | Client;
+  items: {
+    product: string | Product;
+    quantity: number;
+    price: number;
+    id?: string | null;
+  }[];
+  total?: number | null;
+  status?: ('draft' | 'sent' | 'accepted' | 'declined' | 'converted') | null;
+  convertToInvoice?: boolean | null;
+  validUntil?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "purchase-orders".
+ */
+export interface PurchaseOrder {
+  id: string;
+  poNumber: string;
+  supplier: string | Supplier;
+  safe?: (string | null) | Treasury;
+  items: {
+    product: string | Product;
+    repository: string | Repository;
+    quantity: number;
+    cost: number;
+    unit: string | Unit;
+    expiryDate?: string | null;
+    total?: number | null;
+    id?: string | null;
+  }[];
+  total?: number | null;
+  status?: ('draft' | 'ordered' | 'received' | 'cancelled') | null;
+  expectedDelivery?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "treasury-transactions".
+ */
+export interface TreasuryTransaction {
+  id: string;
+  date: string;
+  treasury: string | Treasury;
+  type: 'in' | 'out';
+  amount: number;
+  referenceType?:
+    | ('invoice' | 'purchase_order' | 'expense' | 'sales_return' | 'payroll' | 'adjustment' | 'transfer')
+    | null;
+  referenceInvoice?: (string | null) | Invoice;
+  referencePO?: (string | null) | PurchaseOrder;
+  referenceReturn?: (string | null) | SalesReturn;
+  description?: string | null;
+  performedBy: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sales-returns".
+ */
+export interface SalesReturn {
+  id: string;
+  originalInvoice: string | Invoice;
+  returnDate: string;
+  refundFromSafe?: (string | null) | Treasury;
+  items: {
+    product: string | Product;
+    repository: string | Repository;
+    quantity: number;
+    refundAmount: number;
+    id?: string | null;
+  }[];
+  totalRefund?: number | null;
+  restock?: boolean | null;
+  status?: ('pending' | 'approved' | 'refunded' | 'rejected') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "installments".
+ */
+export interface Installment {
+  id: string;
+  invoice: string | Invoice;
+  amount: number;
+  dueDate: string;
+  status?: ('unpaid' | 'paid' | 'overdue') | null;
+  safe?: (string | null) | Treasury;
+  notificationSent?: boolean | null;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stock-adjustments".
+ */
+export interface StockAdjustment {
+  id: string;
+  product: string | Product;
+  repository: string | Repository;
+  adjustmentType: 'absolute' | 'increase' | 'decrease' | 'waste';
+  quantity: number;
+  reason: 'correction' | 'damaged' | 'theft' | 'found' | 'other';
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payroll-runs".
+ */
+export interface PayrollRun {
+  id: string;
+  month: '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12';
+  year: number;
+  status?: ('draft' | 'paid') | null;
+  safe?: (string | null) | Treasury;
+  details?:
+    | {
+        employee?: (string | null) | Employee;
+        baseSalary?: number | null;
+        bonuses?: number | null;
+        deductions?: number | null;
+        netSalary?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  totalAmount?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "treasury-transfers".
+ */
+export interface TreasuryTransfer {
+  id: string;
+  date: string;
+  fromTreasury: string | Treasury;
+  toTreasury: string | Treasury;
+  amount: number;
+  note?: string | null;
+  performedBy?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "purchase-returns".
+ */
+export interface PurchaseReturn {
+  id: string;
+  purchaseOrder: string | PurchaseOrder;
+  returnDate: string;
+  refundToSafe?: (string | null) | Treasury;
+  items: {
+    product: string | Product;
+    repository: string | Repository;
+    quantity: number;
+    refundAmount: number;
+    id?: string | null;
+  }[];
+  totalRefund?: number | null;
+  deductStock?: boolean | null;
+  status?: ('pending' | 'approved' | 'refunded' | 'rejected') | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -189,6 +843,114 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: string | Category;
+      } | null)
+    | ({
+        relationTo: 'units';
+        value: string | Unit;
+      } | null)
+    | ({
+        relationTo: 'repositories';
+        value: string | Repository;
+      } | null)
+    | ({
+        relationTo: 'products';
+        value: string | Product;
+      } | null)
+    | ({
+        relationTo: 'clients';
+        value: string | Client;
+      } | null)
+    | ({
+        relationTo: 'invoices';
+        value: string | Invoice;
+      } | null)
+    | ({
+        relationTo: 'suppliers';
+        value: string | Supplier;
+      } | null)
+    | ({
+        relationTo: 'inventory-activities';
+        value: string | InventoryActivity;
+      } | null)
+    | ({
+        relationTo: 'leads';
+        value: string | Lead;
+      } | null)
+    | ({
+        relationTo: 'activities';
+        value: string | Activity;
+      } | null)
+    | ({
+        relationTo: 'tasks';
+        value: string | Task;
+      } | null)
+    | ({
+        relationTo: 'discounts';
+        value: string | Discount;
+      } | null)
+    | ({
+        relationTo: 'currencies';
+        value: string | Currency;
+      } | null)
+    | ({
+        relationTo: 'brands';
+        value: string | Brand;
+      } | null)
+    | ({
+        relationTo: 'employees';
+        value: string | Employee;
+      } | null)
+    | ({
+        relationTo: 'expenses';
+        value: string | Expense;
+      } | null)
+    | ({
+        relationTo: 'quotes';
+        value: string | Quote;
+      } | null)
+    | ({
+        relationTo: 'purchase-orders';
+        value: string | PurchaseOrder;
+      } | null)
+    | ({
+        relationTo: 'roles';
+        value: string | Role;
+      } | null)
+    | ({
+        relationTo: 'treasuries';
+        value: string | Treasury;
+      } | null)
+    | ({
+        relationTo: 'treasury-transactions';
+        value: string | TreasuryTransaction;
+      } | null)
+    | ({
+        relationTo: 'installments';
+        value: string | Installment;
+      } | null)
+    | ({
+        relationTo: 'sales-returns';
+        value: string | SalesReturn;
+      } | null)
+    | ({
+        relationTo: 'stock-adjustments';
+        value: string | StockAdjustment;
+      } | null)
+    | ({
+        relationTo: 'payroll-runs';
+        value: string | PayrollRun;
+      } | null)
+    | ({
+        relationTo: 'treasury-transfers';
+        value: string | TreasuryTransfer;
+      } | null)
+    | ({
+        relationTo: 'purchase-returns';
+        value: string | PurchaseReturn;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -237,6 +999,8 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -271,6 +1035,503 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "units_select".
+ */
+export interface UnitsSelect<T extends boolean = true> {
+  name?: T;
+  abbreviation?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "repositories_select".
+ */
+export interface RepositoriesSelect<T extends boolean = true> {
+  name?: T;
+  location?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products_select".
+ */
+export interface ProductsSelect<T extends boolean = true> {
+  name?: T;
+  image?: T;
+  sku?: T;
+  multipleBarcodes?:
+    | T
+    | {
+        barcode?: T;
+        id?: T;
+      };
+  category?: T;
+  unit?: T;
+  brand?: T;
+  supplier?: T;
+  minStockLevel?: T;
+  pricing?:
+    | T
+    | {
+        currency?: T;
+        purchasePrice?: T;
+        retailPrice?: T;
+        wholesalePrice?: T;
+        fullSalePrice?: T;
+        halfWholesalePrice?: T;
+      };
+  unitConversions?:
+    | T
+    | {
+        unit?: T;
+        conversionFactor?: T;
+        price?: T;
+        id?: T;
+      };
+  inventory?:
+    | T
+    | {
+        repository?: T;
+        quantity?: T;
+        wastage?: T;
+        expiryDate?: T;
+        id?: T;
+      };
+  totalStock?: T;
+  description?: T;
+  isArchived?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clients_select".
+ */
+export interface ClientsSelect<T extends boolean = true> {
+  name?: T;
+  taxNumber?: T;
+  phone?: T;
+  email?: T;
+  creditLimit?: T;
+  points?: T;
+  currentBalance?: T;
+  address?: T;
+  isArchived?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "invoices_select".
+ */
+export interface InvoicesSelect<T extends boolean = true> {
+  invoiceNumber?: T;
+  currency?: T;
+  exchangeRate?: T;
+  client?: T;
+  safe?: T;
+  discount?: T;
+  discountAmount?: T;
+  redeemPoints?: T;
+  pointsToRedeem?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        repository?: T;
+        quantity?: T;
+        priceAtTime?: T;
+        costAtTime?: T;
+        id?: T;
+      };
+  subtotal?: T;
+  taxRate?: T;
+  taxAmount?: T;
+  total?: T;
+  profit?: T;
+  totalBase?: T;
+  paymentStatus?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suppliers_select".
+ */
+export interface SuppliersSelect<T extends boolean = true> {
+  name?: T;
+  contactPerson?: T;
+  phone?: T;
+  email?: T;
+  taxNumber?: T;
+  balance?: T;
+  isArchived?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inventory-activities_select".
+ */
+export interface InventoryActivitiesSelect<T extends boolean = true> {
+  type?: T;
+  product?: T;
+  quantity?: T;
+  fromRepository?: T;
+  toRepository?: T;
+  note?: T;
+  performedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leads_select".
+ */
+export interface LeadsSelect<T extends boolean = true> {
+  name?: T;
+  phone?: T;
+  email?: T;
+  status?: T;
+  source?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activities_select".
+ */
+export interface ActivitiesSelect<T extends boolean = true> {
+  subject?: T;
+  type?: T;
+  date?: T;
+  client?: T;
+  lead?: T;
+  content?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tasks_select".
+ */
+export interface TasksSelect<T extends boolean = true> {
+  task?: T;
+  dueDate?: T;
+  status?: T;
+  client?: T;
+  lead?: T;
+  description?: T;
+  assignedTo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discounts_select".
+ */
+export interface DiscountsSelect<T extends boolean = true> {
+  name?: T;
+  code?: T;
+  type?: T;
+  value?: T;
+  validUntil?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "currencies_select".
+ */
+export interface CurrenciesSelect<T extends boolean = true> {
+  name?: T;
+  code?: T;
+  symbol?: T;
+  exchangeRate?: T;
+  isBase?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brands_select".
+ */
+export interface BrandsSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "employees_select".
+ */
+export interface EmployeesSelect<T extends boolean = true> {
+  name?: T;
+  nationalId?: T;
+  jobTitle?: T;
+  baseSalary?: T;
+  phone?: T;
+  email?: T;
+  hireDate?: T;
+  bonuses?:
+    | T
+    | {
+        amount?: T;
+        reason?: T;
+        date?: T;
+        id?: T;
+      };
+  deductions?:
+    | T
+    | {
+        amount?: T;
+        reason?: T;
+        date?: T;
+        id?: T;
+      };
+  userAccount?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "expenses_select".
+ */
+export interface ExpensesSelect<T extends boolean = true> {
+  title?: T;
+  amount?: T;
+  date?: T;
+  category?: T;
+  safe?: T;
+  receipt?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quotes_select".
+ */
+export interface QuotesSelect<T extends boolean = true> {
+  quoteNumber?: T;
+  currency?: T;
+  client?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        quantity?: T;
+        price?: T;
+        id?: T;
+      };
+  total?: T;
+  status?: T;
+  convertToInvoice?: T;
+  validUntil?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "purchase-orders_select".
+ */
+export interface PurchaseOrdersSelect<T extends boolean = true> {
+  poNumber?: T;
+  supplier?: T;
+  safe?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        repository?: T;
+        quantity?: T;
+        cost?: T;
+        unit?: T;
+        expiryDate?: T;
+        total?: T;
+        id?: T;
+      };
+  total?: T;
+  status?: T;
+  expectedDelivery?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "roles_select".
+ */
+export interface RolesSelect<T extends boolean = true> {
+  name?: T;
+  permissions?:
+    | T
+    | {
+        resource?: T;
+        actions?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "treasuries_select".
+ */
+export interface TreasuriesSelect<T extends boolean = true> {
+  name?: T;
+  type?: T;
+  balance?: T;
+  currency?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "treasury-transactions_select".
+ */
+export interface TreasuryTransactionsSelect<T extends boolean = true> {
+  date?: T;
+  treasury?: T;
+  type?: T;
+  amount?: T;
+  referenceType?: T;
+  referenceInvoice?: T;
+  referencePO?: T;
+  referenceReturn?: T;
+  description?: T;
+  performedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "installments_select".
+ */
+export interface InstallmentsSelect<T extends boolean = true> {
+  invoice?: T;
+  amount?: T;
+  dueDate?: T;
+  status?: T;
+  safe?: T;
+  notificationSent?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sales-returns_select".
+ */
+export interface SalesReturnsSelect<T extends boolean = true> {
+  originalInvoice?: T;
+  returnDate?: T;
+  refundFromSafe?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        repository?: T;
+        quantity?: T;
+        refundAmount?: T;
+        id?: T;
+      };
+  totalRefund?: T;
+  restock?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stock-adjustments_select".
+ */
+export interface StockAdjustmentsSelect<T extends boolean = true> {
+  product?: T;
+  repository?: T;
+  adjustmentType?: T;
+  quantity?: T;
+  reason?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payroll-runs_select".
+ */
+export interface PayrollRunsSelect<T extends boolean = true> {
+  month?: T;
+  year?: T;
+  status?: T;
+  safe?: T;
+  details?:
+    | T
+    | {
+        employee?: T;
+        baseSalary?: T;
+        bonuses?: T;
+        deductions?: T;
+        netSalary?: T;
+        id?: T;
+      };
+  totalAmount?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "treasury-transfers_select".
+ */
+export interface TreasuryTransfersSelect<T extends boolean = true> {
+  date?: T;
+  fromTreasury?: T;
+  toTreasury?: T;
+  amount?: T;
+  note?: T;
+  performedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "purchase-returns_select".
+ */
+export interface PurchaseReturnsSelect<T extends boolean = true> {
+  purchaseOrder?: T;
+  returnDate?: T;
+  refundToSafe?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        repository?: T;
+        quantity?: T;
+        refundAmount?: T;
+        id?: T;
+      };
+  totalRefund?: T;
+  deductStock?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -311,6 +1572,66 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings".
+ */
+export interface Setting {
+  id: string;
+  businessName: string;
+  fieldOfWork?: string | null;
+  taxNumber?: string | null;
+  website?: string | null;
+  logo?: (string | null) | Media;
+  email?: string | null;
+  phoneNumbers?:
+    | {
+        number?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  address?: string | null;
+  invoicePrefix?: string | null;
+  lastInvoiceNumber?: number | null;
+  termsAndConditions?: string | null;
+  defaultTaxRate?: number | null;
+  loyaltyPointValue?: number | null;
+  loyaltyEarnRate?: number | null;
+  baseCurrency: string | Currency;
+  footerGreeting?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings_select".
+ */
+export interface SettingsSelect<T extends boolean = true> {
+  businessName?: T;
+  fieldOfWork?: T;
+  taxNumber?: T;
+  website?: T;
+  logo?: T;
+  email?: T;
+  phoneNumbers?:
+    | T
+    | {
+        number?: T;
+        id?: T;
+      };
+  address?: T;
+  invoicePrefix?: T;
+  lastInvoiceNumber?: T;
+  termsAndConditions?: T;
+  defaultTaxRate?: T;
+  loyaltyPointValue?: T;
+  loyaltyEarnRate?: T;
+  baseCurrency?: T;
+  footerGreeting?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

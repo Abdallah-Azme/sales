@@ -1,0 +1,55 @@
+.stats-dashboard {
+  margin-bottom: var(--base);
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--base);
+  }
+
+  .stat-card {
+    background: var(--theme-elevation-100);
+    padding: var(--base);
+    border-radius: var(--border-radius-m);
+    border: 1px solid var(--theme-elevation-200);
+    transition: transform 0.2s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      background: var(--theme-elevation-150);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--theme-text-400);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--theme-text);
+      margin-bottom: 8px;
+    }
+
+    .stat-description {
+      font-size: 0.85rem;
+      color: var(--theme-text-500);
+    }
+
+    &.green .stat-value {
+      color: #10b981;
+    }
+    &.blue .stat-value {
+      color: #3b82f6;
+    }
+    &.purple .stat-value {
+      color: #8b5cf6;
+    }
+    &.orange .stat-value {
+      color: #f59e0b;
+    }
+  }
+}

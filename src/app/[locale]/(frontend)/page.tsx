@@ -3,11 +3,17 @@ import Image from 'next/image'
 import { getPayload } from 'payload'
 import React from 'react'
 import { fileURLToPath } from 'url'
+import { setRequestLocale, getTranslations } from 'next-intl/server'
 
 import config from '@/payload.config'
 import './styles.css'
 
-export default async function HomePage() {
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  // Enable static rendering
+  setRequestLocale(locale)
+
+  const t = await getTranslations('HomePage')
   const headers = await getHeaders()
   const payloadConfig = await config
   const payload = await getPayload({ config: payloadConfig })
@@ -27,8 +33,9 @@ export default async function HomePage() {
             width={65}
           />
         </picture>
-        {!user && <h1>Welcome to your new project.</h1>}
+        {!user && <h1>{t('title')}</h1>}
         {user && <h1>Welcome back, {user.email}</h1>}
+        <p>{t('description')}</p>
         <div className="links">
           <a
             className="admin"
@@ -51,7 +58,7 @@ export default async function HomePage() {
       <div className="footer">
         <p>Update this page by editing</p>
         <a className="codeLink" href={fileURL}>
-          <code>app/(frontend)/page.tsx</code>
+          <code>app/[locale]/(frontend)/page.tsx</code>
         </a>
       </div>
     </div>
